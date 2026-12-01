@@ -1,0 +1,334 @@
+@host = http://localhost:8000
+
+# Text password : Test123
+# Password Hash : $2b$10$SKmGanwwAHnm08/0fcRgS.gB6hkJkupEqOmxuN03eqUtCAoKpL4BS
+
+### =====================================================
+### AUTHENTICATION TESTS
+### =====================================================
+
+### Register Admin
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "Test123",
+  "role": "admin",
+  "active": true
+}
+
+### Register Manager
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "manager@test.com",
+  "password": "Test123",
+  "role": "manager",
+  "active": true
+}
+
+### Register Employee
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "employee@test.com",
+  "password": "Test123",
+  "role": "employee",
+  "active": true
+}
+
+### Duplicate Email
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "Test123",
+  "role": "admin",
+  "active": true
+}
+
+### Missing email
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "password": "Test123",
+  "active": true
+}
+
+### Invalid Email
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "invalid-email",
+  "password": "Test123",
+}
+
+### Weak Password
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "123"
+}
+
+### Invalid Role
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "Test123",
+  "role": "superadmin"
+}
+
+### =====================================================
+### LOGIN TESTS
+### =====================================================
+
+### Login - Admin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "Test123"
+}
+
+### Login - Manager
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "manager@test.com",
+  "password": "Test123"
+}
+
+### Login - Employee
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "employee@test.com",
+  "password": "Test123"
+}
+
+### Invalid Password
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "WrongPassword"
+}
+
+### Invalid Email
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "fake@test.com",
+  "password": "Test123"
+}
+
+### Missing Password
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com"
+}
+
+### =====================================================
+### COPY TOKEN FROM LOGIN RESPONSE
+### =====================================================
+
+# admin token : 
+# eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YWZjOTgyYzAzMjQ4YTVjMWM4YzY2ODgiLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk1NDUzNTExLCJleHAiOjE3OTU1Mzk5MTF9.RkmkZXf15qYp59TdbjiXU1fzIdoy8pXqXE8xCMMF5ew
+
+# manager token : 
+# eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YWZjOTk3YTAzMjQ4YTVjMWM4YzY2ODkiLCJlbWFpbCI6Im1hbmFnZXJAdGVzdC5jb20iLCJyb2xlIjoibWFuYWdlciIsImlhdCI6MTc5NTQ1MzU0NywiZXhwIjoxNzk1NTM5OTQ3fQ.dEd8hlNloHy2v348iaDADOR9Vq1WjETTfhGHaT5n2qY
+
+# employee token : 
+# eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YWZjOTk4NDAzMjQ4YTVjMWM4YzY2OGEiLCJlbWFpbCI6ImVtcGxveWVlQHRlc3QuY29tIiwicm9sZSI6ImVtcGxveWVlIiwiaWF0IjoxNzk1NDUzNTY5LCJleHAiOjE3OTU1Mzk5Njl9.OrPQtBYinEeF5zIFB4mC6VfNu5YgZDIcbLIFA0RjXtU
+
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YWZiZTE2ZDg5NTI2ODM1YWFiNWM5NmEiLCJlbWFpbCI6Im1hbmFnZXJAdGVzdC5jb20iLCJyb2xlIjoibWFuYWdlciIsImlhdCI6MTc5NDkyNTQxNCwiZXhwIjoxNzk1MDExODE0fQ.uhlyHT5fjxJkQew3qeoHImu5j2n_e9rbV_ux3HI6RYQ
+
+### =====================================================
+### JWT TESTS
+### =====================================================
+
+### Current User
+GET {{host}}/auth/me
+Authorization: Bearer {{token}}
+
+### Missing Token
+GET {{host}}/auth/me
+
+### Invalid Token
+GET {{host}}/auth/me
+Authorization: Bearer abc123
+
+### Logout
+POST {{host}}/auth/logout
+Authorization: Bearer {{token}}
+
+### =====================================================
+### EMPLOYEE CRUD TESTS
+### =====================================================
+
+### Get All Employees
+GET {{host}}/employees
+Authorization: Bearer {{token}}
+
+### Get Employee By Email
+GET {{host}}/employee/email/j@d.com
+Authorization: Bearer {{token}}
+
+### Search By First Name
+GET {{host}}/employees/firstname/jane
+Authorization: Bearer {{token}}
+
+### Search By Last Name
+GET {{host}}/employees/search?lastname=doe
+Authorization: Bearer {{token}}
+
+### Search By First Name
+GET {{host}}/employees/search?firstname=jane
+Authorization: Bearer {{token}}
+
+### Search By First OR Last Name
+GET {{host}}/employees/search?firstname=jane&lastname=doe
+Authorization: Bearer {{token}}
+
+### Salary Filter >= 9950
+GET {{host}}/employees/salary?value=9950
+Authorization: Bearer {{token}}
+
+### Complex Query Test
+GET {{host}}/employees/test
+Authorization: Bearer {{token}}
+
+### =====================================================
+### CREATE EMPLOYEE
+### =====================================================
+
+POST {{host}}/employees/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstname": "James",
+  "lastname": "Bond",
+  "email": "james@gmail.com",
+  "gender": "male",
+  "city": "Toronto",
+  "designation": "Spy",
+  "salary": 80000
+}
+
+### Missing Required Field
+POST {{host}}/employees/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastname": "Doe",
+  "email": "missing-firstname@test.com",
+  "gender": "male",
+  "city": "Toronto",
+  "designation": "Developer",
+  "salary": 80000
+}
+
+### Invalid Salary
+POST {{host}}/employees/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstname": "Bad",
+  "lastname": "Salary",
+  "email": "bad@test.com",
+  "gender": "male",
+  "city": "Toronto",
+  "designation": "Developer",
+  "salary": -100
+}
+
+### Duplicate Employee Email
+POST {{host}}/employees/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstname": "John",
+  "lastname": "Doe",
+  "email": "j@d.com",
+  "gender": "male",
+  "city": "Toronto",
+  "designation": "Developer",
+  "salary": 80000
+}
+
+### =====================================================
+### UPDATE EMPLOYEE
+### =====================================================
+
+# /employees/edit/:email
+PATCH  {{host}}/employees/edit/kqualtro3@mediafire.com
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "salary": 9000,
+  "designation": "Senior Developer"
+}
+
+### Update City
+PATCH {{host}}/employees/edit/kqualtro3@mediafire.com
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "city": "Mississauga"
+}
+
+### Update With Invalid Salary
+PATCH {{host}}/employees/edit/kqualtro3@mediafire.com
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "salary": -500
+}
+
+### Employee Not Found
+PATCH {{host}}/employees/edit/notfound@test.com
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "salary": 90000
+}
+
+### =====================================================
+### DELETE EMPLOYEE
+### =====================================================
+
+DELETE {{host}}/employees/delete/j@d.com
+Authorization: Bearer {{token}}
+
+### Delete Non-Existing Employee
+DELETE {{host}}/employees/delete/notfound@test.com
+Authorization: Bearer {{token}}
+
+### =====================================================
+### AUTHORIZATION TESTS
+### ====================================
